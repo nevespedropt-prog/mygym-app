@@ -175,7 +175,9 @@ async function handle(req: Request): Promise<Response> {
     if (!pf?.is_admin) {
       const { data: ma } = await db.from("member_access").select("gym_access, checked_at").eq("user_id", user.id).maybeSingle();
       if (!ma?.gym_access || !(Date.parse(ma.checked_at) > Date.now() - 24 * 3600 * 1000)) {
-        return json(req, 400, { error: "Gym booking is for Gym & Exercise Class members", code: "P0001" });
+        // a website account may use one of its welcome credits for a gym hour (the database spends it)
+        const { data: credit } = await db.rpc("_gym_credit_available", { p_email: user.email });
+        if (credit !== true) return json(req, 400, { error: "Gym booking is for Gym & Exercise Class members", code: "P0001" });
       }
     }
   }

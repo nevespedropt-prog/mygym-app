@@ -197,9 +197,20 @@
     go('home');
   });
 
+  /* the app is for members: a website-only account without a plan is signed out and pointed to the website */
+  async function websiteOnly() {
+    if (await DB.appAccess()) return false;
+    await DB.signOut();
+    authed = false; me = null; profile = null; paintLocks(); setNav(); go('login');
+    $('#aPass').value = '';
+    $('#authSub').textContent = 'This account is for our website, www.mygymlondon.co.uk. The app is for members: join a plan there with the same email, then log in here.';
+    return true;
+  }
+
   async function afterAuth() {
     me = await DB.getUser();
     if (!me) return;
+    if (await websiteOnly()) return;
     authed = true;
     applyNewsPref();
     profile = await DB.getProfile().catch(() => null);
@@ -2072,8 +2083,10 @@
   /* ---------- boot ---------- */
   (async function boot() {
     setNav();
+    let blocked = false;
     try {
       me = await DB.getUser();
+      if (me && !/type=recovery/.test(location.hash)) blocked = await websiteOnly();
       if (me) {
         authed = true;
         profile = await DB.getProfile().catch(() => null);
@@ -2085,6 +2098,7 @@
     } catch (e) {}
     const h = location.hash.slice(1);
     const map = { book: 'timetable', join: 'home', about: 'home', contact: 'library', templates: 'library' };
+    if (blocked) return;
     if (/type=recovery/.test(h)) go('resetpw');
     else if (h && document.getElementById(h)) go(h);
     else if (h && map[h]) go(map[h]);

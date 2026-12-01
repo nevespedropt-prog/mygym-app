@@ -336,6 +336,12 @@
       if (error) throw error;
     },
 
+    /* false only for an account made on the website that has no plan: the app is for members. Any problem asking means "let them in" (bookings are checked by the database anyway). */
+    async appAccess() {
+      if (!LIVE) return true;
+      try { const { data, error } = await sb.rpc('my_app_access'); return error ? true : data !== false; } catch (_e) { return true; }
+    },
+
     onRecovery(cb) {
       if (!LIVE) return;
       sb.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') cb(); });

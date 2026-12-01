@@ -40,7 +40,8 @@ async function wixMemberId(email: string): Promise<string | null> {
   const res = await fetch("https://www.wixapis.com/members/v1/members/query", {
     method: "POST",
     headers: wixHeaders(),
-    body: JSON.stringify({ query: { filter: { loginEmail: { $eq: email } }, paging: { limit: 1 } } }),
+    // EXTENDED is required: without it Wix answers status "UNKNOWN" and no member is ever found (fixed 2026-12-01)
+    body: JSON.stringify({ fieldsets: ["EXTENDED"], query: { filter: { loginEmail: { $eq: email } }, paging: { limit: 1 } } }),
   });
   if (!res.ok) throw new Error("wix_members_" + res.status);
   const data = await res.json();

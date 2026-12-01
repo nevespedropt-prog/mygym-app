@@ -1,4 +1,4 @@
-// MY GYM London: copies your Wix clients into the back office (read-only on the Wix side). Runs every 30 minutes from the database (x-cron-secret = CRON_SECRET).
+// MY GYM London: copies your Wix clients into the back office (read-only on the Wix side). Runs every 10 minutes from the database (x-cron-secret = CRON_SECRET).
 //   * contacts (name, email, phone, labels, member, newsletter status, dates)            -> public.wix_contacts
 //   * Pricing Plans orders (plan, status, payment status, amount, dates)                  -> public.wix_orders (same table the payments sync uses; rows are marked baseline so no email is ever triggered by this)
 //   * confirmed bookings of the last 60 days (per client: last booked, how many)           -> columns on wix_contacts

@@ -1,5 +1,5 @@
 // MY GYM London: back office "Add member" (admin and manager only). Does what a person does when they join online, on their behalf, in the gym.
-//   {"action":"plans"}  -> the plans you sell in Wix
+//   {"action":"plans"}  -> the plans you sell in Wix (including the private pay as you go ones)
 //   {"action":"create", ...}  -> Wix contact + site member, the plan (recorded as paid in person, or a secure checkout link for card), optional app login + welcome invite,
 //        health form, agreements and the news-and-offers choice (each recorded as taken in person by the signed-in staff member), then a copy in the back office.
 // Card numbers are NEVER handled here: card payments go through Wix checkout. Each step reports its own result, so a Wix problem never loses the rest.
@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
     const r = await wix("GET", "/pricing-plans/v2/plans?limit=50");
     if (!r.ok) return json(req, 502, { ok: false, error: "Could not read the plans from Wix." });
     // deno-lint-ignore no-explicit-any
-    const plans = (r.data?.plans ?? []).filter((p: any) => !p.archived).map((p: any) => ({ id: p.id, name: String(p.name ?? ""), unit: p.pricing?.subscription?.cycleDuration?.unit ?? "", amount: Number(p.pricing?.price?.value ?? p.pricing?.prices?.[0]?.price?.total ?? p.pricing?.prices?.[0]?.price?.value ?? 0) || null }));
+    const plans = (r.data?.plans ?? []).filter((p: any) => !p.archived && !/^\s*old\b/i.test(String(p.name ?? "")) && !/black friday/i.test(String(p.description ?? "") + " " + String(p.name ?? ""))).map((p: any) => ({ id: p.id, name: String(p.name ?? ""), unit: p.pricing?.subscription?.cycleDuration?.unit ?? "", amount: Number(p.pricing?.price?.value ?? p.pricing?.prices?.[0]?.price?.total ?? p.pricing?.prices?.[0]?.price?.value ?? 0) || null }));
     return json(req, 200, { ok: true, plans });
   }
   if (b.action !== "create") return json(req, 400, { ok: false, error: "Unknown action." });
@@ -132,15 +132,16 @@ Deno.serve(async (req) => {
     else { const { error } = await db.from("marketing_consent").upsert({ email, user_id: userId, source: "in person: added by staff", wording: "Agreed in person at the gym; recorded by staff.", requested_at: new Date().toISOString(), confirmed_at: new Date().toISOString() }, { onConflict: "email" }); step("News and offers", !error, error ? error.message : "Subscribed."); }
   }
 
-  // ---- the back office copy (shows straight away; the 30-minute sync refreshes it from Wix)
+  // ---- the back office copy (shows straight away; the 10-minute sync refreshes it from Wix)
   if (contactId) await db.from("wix_contacts").upsert({ contact_id: contactId, email, first_name: first, last_name: last || null, full_name: full, phone: phone || null, is_member: true, created_wix: new Date().toISOString(), last_activity: new Date().toISOString(), birthdate: b.birthdate || null, updated_at: new Date().toISOString() }, { onConflict: "contact_id" });
   if (orderId && orderRow) await db.from("wix_orders").upsert({ order_id: orderId, contact_id: contactId, email, first_name: first, full_name: full, plan_name: planName || "Membership", plan_includes: "", amount: amount ?? 0, cycle_unit: unit, status: String(orderRow.status ?? "ACTIVE"), last_payment_status: String(orderRow.lastPaymentStatus ?? "PAID"), cycle_index: 0, cycle_started: orderRow.startDate ?? new Date().toISOString(), end_date: orderRow.endDate ?? null, auto_renew_canceled: false, baseline: true, updated_at: new Date().toISOString() }, { onConflict: "order_id" });
   const { data: rec, error: re } = await db.from("manual_members").insert({ email: email || null, full_name: full, phone: phone || null, birthdate: b.birthdate || null, emergency_name: String(b.emergency_name ?? "").slice(0, 80) || null, emergency_phone: String(b.emergency_phone ?? "").slice(0, 30) || null,
-    plan_id: planId || null, plan_name: planName || null, plan_type: planName && !trialKind ? typeOf(planName) : null, amount, unit: unit || null, start_date: planId ? start : null, paid_how: planId ? pay : null,
+    plan_id: planId || null, plan_name: planName || null, plan_type: planName && !trialKind ? typeOf(planName) : null, amount, unit: unit || null, /* a start date is what unlocks classes and the app, so it is only set when Wix has the paid plan */ start_date: orderId ? start : null, paid_how: planId ? pay : null,
     wix_contact_id: contactId, wix_member_id: memberId, wix_order_id: orderId, user_id: userId, health: { ...healthRec, taken_by: String(b.taken_by ?? "").slice(0, 80) },
     consents: { terms: true, privacy: true, marketing: !!c.marketing, taken_in_person: true, taken_by: String(b.taken_by ?? "").slice(0, 80), at: new Date().toISOString() }, created_by: u.user.id }).select("id").single();
   if (re) step("Back office record", false, re.message); else step("Back office record", true, "Saved.");
-  if (trialKind) { const { error: te } = await db.from("free_trials").insert({ name: full, email: email || null, phone: phone || null, phone_key: phoneKey || null, class_name: trialKind, date: start, created_by: u.user.id }); step("Free trial", !te, te ? te.message : trialKind + " recorded. They can book their free session from the Schedule or Timetable page (Add someone), or by the website free class form."); }
+  if (planId && !orderId) step("Access", true, "No class or app access yet. It unlocks about 10 minutes after the plan is paid or recorded in Wix.");
+  if (trialKind) { const { error: te } = await db.from("free_trials").insert({ name: full, email: email || null, phone: phone || null, phone_key: phoneKey || null, class_name: trialKind, date: start, created_by: u.user.id }); step("Free trial", !te, te ? te.message : trialKind + " recorded. Book their free session with Add someone on the Schedule or Timetable page (Free trial tab)."); }
   await db.from("staff_access_log").insert({ user_id: u.user.id, action: "member_added_in_person", target: email || phone });
   return json(req, 200, { ok: true, steps, checkout_link: checkout, key: email || (rec ? "manual:" + rec.id : "") });
 });

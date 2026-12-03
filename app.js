@@ -476,7 +476,7 @@
       if (p.next_payment && p.status === 'active' && !p.cancelling) bits.push('Next payment ' + fmtD(p.next_payment));
       if (p.payment_failed) bits.push('Payment needs attention');
       if (m.credits > 0 && !(/class/i.test(p.name || '') && !/payg|pay as you go/i.test(p.name || ''))) bits.push(m.credits + (m.credits === 1 ? ' class credit' : ' class credits'));
-      if (m.request && m.request.status === 'received') bits.push('Request received');
+      if (m.request && m.request.status === 'received') bits.push(/^Cancelled by the member with less than/.test(m.request.reason || '') ? 'Cancellation booked' : 'Request received');
       if (bits.length) { const l = el('div', 'sub', bits.join(' · ') + ' · tap the card for details'); l.style.cssText = 'margin:8px 4px 0;text-align:center'; box.appendChild(l); }
       return;
     }
@@ -1858,7 +1858,8 @@
     if (q && (q.status === 'received' || ((q.status === 'done' || q.status === 'declined') && q.resolved_at && Date.now() - new Date(q.resolved_at).getTime() < 14 * 864e5))) {
       const what = { pause: 'Pause', cancel: 'Cancellation', change: 'Plan change' }[q.type] || 'Request';
       const state = q.status === 'received' ? 'received' : q.status === 'done' ? 'confirmed' : 'declined';
-      const s = el('div', 'mreq ' + state); s.append(el('span', '', what + ' request'), el('b', '', state.charAt(0).toUpperCase() + state.slice(1))); c.appendChild(s);
+      const booked = state === 'received' && /^Cancelled by the member with less than/.test(q.reason || '');   // cancelled by the member on the website: nothing waits for us
+      const s = el('div', 'mreq ' + state); s.append(el('span', '', booked ? what : what + ' request'), el('b', '', booked ? 'Booked' : state.charAt(0).toUpperCase() + state.slice(1))); c.appendChild(s);
     }
     return c;
   }
@@ -1921,7 +1922,13 @@
     const lblOf = { pause: 'Pause', cancel: 'Cancellation', change: 'Plan change' };
     const noticeText = 'Monthly plans have no minimum term. To cancel, give us at least 1 week’s notice before your next billing date. Nothing changes until we confirm it by email.';
     if (memSent) { card.appendChild(el('div', 'ok2', memSent)); memSent = ''; }
-    if (q && q.status === 'received') {
+    if (q && q.status === 'received' && /^Cancelled by the member with less than/.test(q.reason || '')) {
+      const b = el('div', ''); b.style.cssText = 'margin-top:12px;border:2px solid var(--acc);border-radius:14px;padding:12px';
+      b.append(el('b', '', 'Your cancellation is booked'), el('div', 'sub', 'One more payment is taken on ' + fmtD(q.from_date) + ', then your membership ends after that month. You don’t need to do anything.'));
+      const k = el('button', 'btn-small', 'Keep my membership instead'); k.style.marginTop = '8px';
+      k.addEventListener('click', async () => { k.disabled = true; try { await DB.withdrawRequest(q.id); memSent = 'Your cancellation was removed. Your membership carries on as normal.'; } catch (e) { k.textContent = e.message; } renderMembership(); });
+      b.appendChild(k); card.appendChild(b);
+    } else if (q && q.status === 'received') {
       const b = el('div', ''); b.style.cssText = 'margin-top:12px;border:2px solid var(--acc);border-radius:14px;padding:12px';
       const what = q.type === 'change' && q.target ? 'Change plan to ' + q.target : (lblOf[q.type] || q.type);
       b.append(el('b', '', 'Your request: ' + what + ' from ' + fmtD(q.from_date)), el('div', 'sub', 'Received. We reply within 2 working days and nothing changes until we confirm.'));

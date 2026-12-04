@@ -127,6 +127,20 @@
     }
   });
 
+  /* Free leaked-password check (Have I Been Pwned range service, no key). Only the first 5 characters of the
+     password's SHA-1 leave the device. If the service cannot be reached the password is allowed. */
+  async function leakedPassword(pw) {
+    try {
+      var buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(pw));
+      var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('').toUpperCase();
+      var res = await fetch('https://api.pwnedpasswords.com/range/' + hex.slice(0, 5), { signal: AbortSignal.timeout(4000) });
+      if (!res.ok) return false;
+      var tail = hex.slice(5) + ':';
+      return (await res.text()).split('\n').some(function (l) { return l.indexOf(tail) === 0 && parseInt(l.slice(tail.length), 10) > 0; });
+    } catch (e) { return false; }
+  }
+  const LEAKED_MSG = 'That password has appeared in a known data leak. Please choose a different one.';
+
   DB.onRecovery(() => go('resetpw'));
   $('#resetForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -134,6 +148,7 @@
     const err = $('#rErr');
     if (pw.length < 8) return toast(err, 'Password must be at least 8 characters.', true);
     try {
+      if (await leakedPassword(pw)) return toast(err, LEAKED_MSG, true);
       await DB.updatePassword(pw);
       $('#rPass').value = '';
       history.replaceState(null, '', location.pathname);
@@ -155,6 +170,7 @@
     if (authMode === 'up' && !$('#aAgree').checked) return toast(err, 'Please tick the box to agree to the Terms and Privacy Policy.', true);
     $('#aSubmit').disabled = true;
     try {
+      if (authMode === 'up' && await leakedPassword(pass)) return toast(err, LEAKED_MSG, true);
       if (authMode === 'up') {
         const wantsNews = $('#aNews').checked;   // ticked by default; the wording says it can be switched off any time
         try { localStorage.setItem('mygym_news_pref', wantsNews ? '1' : '0'); } catch (_e) { /* private window */ }

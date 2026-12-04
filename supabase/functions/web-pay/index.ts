@@ -4,7 +4,8 @@
 //   {"action":"class","class_id":1,"date":"YYYY-MM-DD"} -> {url}   one pay as you go class
 // The class booking is only "created" (it holds no place) until Wix takes the payment; Wix then confirms it and the
 // 5-minute sync copies it into the app, the website and the back office. Prices always come from Wix, never from the browser.
-// Switch app_flags 'web_pay': off | test | on. Secrets: WIX_API_KEY (needs Wix Bookings, Pricing Plans and Wix Ecommerce), WIX_SITE_ID.
+// The payment page is made as an ordinary visitor of the "MyGym website payments" connection (a public id, no secret), and Wix brings
+// the customer back to BACK afterwards. Switch app_flags 'web_pay': off | test | on. Secrets: WIX_API_KEY (Bookings, Pricing Plans), WIX_SITE_ID.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ALLOWED_ORIGINS = ["https://www.mygymlondon.co.uk", "https://mygymlondon.co.uk", "https://app.mygymlondon.co.uk", "https://nevespedropt-prog.github.io", "http://localhost:8137"];
@@ -21,7 +22,7 @@ async function wix(method: string, path: string, body?: unknown): Promise<{ ok: 
   return { ok: r.ok, status: r.status, data };
 }
 const PLANS_APP = "1522827f-c56c-a5c9-2ac9-00f9e6ae12d3", BOOKINGS_APP = "13d21c63-b5ec-5912-8397-c3a5ddb27a97";
-// website plan name -> Wix plan. Small Group Personal Training is left out until the owner decides how it is paid.
+// website plan name -> Wix plan. member: false = can be bought on top of a membership.
 const PLANS: Record<string, { id: string; member: boolean }> = {
   "Gym Membership": { id: "b4e03f4a-7153-48ae-a2b0-3cf151e550ac", member: true },
   "Exercise Class Only Membership": { id: "d65b7cac-3ed7-4115-9832-a464a9481885", member: true },
@@ -29,6 +30,7 @@ const PLANS: Record<string, { id: string; member: boolean }> = {
   "Gym, Classes & 2 Personal Training Membership": { id: "ac373cfb-793e-477a-82f8-387845f55b5b", member: true },
   "Exercise Classes (Annual)": { id: "99052078-676a-4d0b-b733-98cf1af6594e", member: true },
   "Gym & Exercise Class Membership (Annual)": { id: "8f33a3ff-f531-4a05-b007-d5a98143003f", member: true },
+  "Small Group Personal Training": { id: "39c57d25-ff0d-4433-aba3-72784fa05d4d", member: false },   // 90 pounds per person, 4 sessions
   "Pay as you go gym visit": { id: "b0a85203-cbb9-4232-b91d-8312b62c8ee8", member: false },
 };
 const MAX_PER_HOUR = 8, MAX_DAYS = 21;        // the booking sync looks 22 days ahead
@@ -38,16 +40,28 @@ const londonHM = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: "Euro
 const weekday = (date: string) => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date(date + "T12:00:00Z").getUTCDay()];
 const clean = (s: string) => s.replace(/[<>"'`\\\u0000-\u001f\u007f]/g, "").trim().slice(0, 40);
 
-/** A Wix cart with one item, and the address of its payment page. */
+const CLIENT_ID = "69f8c5b5-7485-4e61-b121-783986cffa0a";   // public: Wix only sends people back to the domains listed on it
+const BACK = "https://www.mygymlondon.co.uk/my-bookings.html?back=payment";
+const OURS = /^https:\/\/(www\.|join\.)?mygymlondon\.co\.uk\//;
+// deno-lint-ignore no-explicit-any
+async function asVisitor(path: string, body: unknown, token?: string): Promise<{ ok: boolean; status: number; data: any }> {
+  const r = await fetch("https://www.wixapis.com" + path, { method: "POST", signal: AbortSignal.timeout(25000), headers: { "Content-Type": "application/json", ...(token ? { Authorization: token } : {}) }, body: JSON.stringify(body) });
+  let data = null; try { data = await r.json(); } catch (_e) { /* empty */ }
+  return { ok: r.ok, status: r.status, data };
+}
+/** A Wix cart with one item, and the address of its payment page, which returns the customer to BACK. */
 async function payPage(catalogReference: Record<string, unknown>, email: string): Promise<{ cartId: string; url: string } | { error: string }> {
+  const t = await asVisitor("/oauth2/token", { clientId: CLIENT_ID, grantType: "anonymous" });
+  const token = String(t.data?.access_token ?? "");
+  if (!token) return { error: "token_" + t.status };
   const items = [{ catalogReference, quantity: 1 }];
-  let c = await wix("POST", "/ecom/v2/carts", { catalogItems: items, customerInfo: { openAccess: true, email } });
-  if (!c.ok && c.status === 400) c = await wix("POST", "/ecom/v2/carts", { catalogItems: items, customerInfo: { openAccess: true } });
+  let c = await asVisitor("/ecom/v2/carts", { catalogItems: items, customerInfo: { email } }, token);
+  if (!c.ok && c.status === 400) c = await asVisitor("/ecom/v2/carts", { catalogItems: items }, token);
   if (!c.ok) return { error: "cart_" + c.status + " " + String(c.data?.details?.applicationError?.code ?? "") };
   const cartId = String(c.data?.cart?.id ?? "");
-  const u = await wix("POST", `/ecom/v2/carts/${cartId}/get-checkout-url`, {});
-  const url = String(u.data?.checkoutUrl ?? "");
-  if (!u.ok || !/^https:\/\/(www\.|join\.)?mygymlondon\.co\.uk\//.test(url)) return { error: "url_" + u.status };
+  const rs = await asVisitor("/redirect-session/v1/redirect-session", { ecomCheckout: { checkoutId: cartId }, callbacks: { postFlowUrl: BACK, thankYouPageUrl: BACK } }, token);
+  const url = String(rs.data?.redirectSession?.fullUrl ?? "");
+  if (!rs.ok || !OURS.test(url)) return { error: "redirect_" + rs.status };
   return { cartId, url };
 }
 
@@ -77,7 +91,7 @@ Deno.serve(async (req) => {
       if (plan.member) {
         // never a second membership on top of the first: changing plan goes through "Manage my plan"
         const { data: has } = await db.from("wix_orders").select("order_id, plan_name, auto_renew_canceled").ilike("email", email.replace(/[%_\\]/g, "\\$&")).in("status", ["ACTIVE", "PAUSED"]);
-        if ((has ?? []).some((o) => !/payg|pay as you go/i.test(o.plan_name) && !o.auto_renew_canceled)) return json(req, 409, { error: "You already have a membership. To change it, use Manage my plan on your account page." });
+        if ((has ?? []).some((o) => !/payg|pay as you go|^small group/i.test(o.plan_name) && !o.auto_renew_canceled)) return json(req, 409, { error: "You already have a membership. To change it, use Manage my plan on your account page." });
       }
       const p = await payPage({ appId: PLANS_APP, catalogItemId: plan.id, options: { type: "PLAN", planOptions: { membersOnly: false, pricingVariantId: plan.id } } }, email);
       if ("error" in p) {

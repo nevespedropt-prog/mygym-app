@@ -1,7 +1,7 @@
 // Invented example values, used for the preview gallery and the tests. No real person appears here.
 export const SAMPLE = {
   first_name: "Hannah", person_name: "Hannah Morris", person_email: "hannah.morris@example.com", person_phone: "07700 900123",
-  class_name: "Boxing Fit", when: "Wednesday 29 October at 18:30", old_when: "Tuesday 28 October at 18:30", time: "18:30", coach: "Coach Dan", reason: "Our coach is unwell", position: "2",
+  class_name: "Boxing Fit", class_date: "Wednesday 29 October", class_time: "18:30", when: "Wednesday 29 October at 18:30", old_when: "Tuesday 28 October at 18:30", time: "18:30", coach: "Coach Dan", reason: "Our coach is unwell", position: "2",
   plan_name: "Gym + Classes", plan_includes: "Gym floor and every class", amount: "£35.00", billing_period: "per month", start_date: "Monday 3 November", next_payment_date: "Wednesday 3 December",
   receipt_number: "MGL-004217", payment_date: "Monday 3 November", payment_method: "Visa ending 4242", update_payment_url: "https://app.mygymlondon.co.uk/#billing",
   retry_date: "Friday 7 November", final_date: "Monday 17 November", card_brand: "Visa", card_last4: "4242", card_expiry: "11/26",

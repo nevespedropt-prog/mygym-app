@@ -44,9 +44,9 @@ r = validate(F["kids-registration"], { data: { ...kid, child_dob: "2024-01-01" }
 r = validate(F["kids-registration"], { data: kid, consent: {} }, TODAY); ok(!r.ok, "kids needs parental consent");
 r = validate(F["kids-registration"], { data: { ...kid, medical: "Asthma" }, consent: { parental_responsibility: true } }, TODAY); ok(!r.ok && r.errors.some((e) => e.field === "consent_medical_use"), "medical text needs medical consent");
 r = validate(F["kids-registration"], { data: { ...kid, medical: "Asthma" }, consent: { parental_responsibility: true, medical_use: true } }, TODAY); ok(r.ok, "medical with consent ok");
-// age boundary: turns 12 today is out; turns 6 today is in
-r = validate(F["kids-registration"], { data: { ...kid, child_dob: "2014-10-26" }, consent: { parental_responsibility: true } }, TODAY); ok(!r.ok, "turned 12 today is out");
-r = validate(F["kids-registration"], { data: { ...kid, child_dob: "2020-10-26" }, consent: { parental_responsibility: true } }, TODAY); ok(r.ok, "turned 6 today is in");
+// age boundary: turns 16 today is out; turns 8 today is in
+r = validate(F["kids-registration"], { data: { ...kid, child_dob: "2010-10-26" }, consent: { parental_responsibility: true } }, TODAY); ok(!r.ok, "turned 16 today is out");
+r = validate(F["kids-registration"], { data: { ...kid, child_dob: "2018-10-26" }, consent: { parental_responsibility: true } }, TODAY); ok(r.ok, "turned 8 today is in");
 // feedback rating
 r = validate(F.feedback, { data: { rating: "4" } }, TODAY); ok(r.ok && r.data.rating === 4, "rating 4");
 r = validate(F.feedback, { data: { rating: "9" } }, TODAY); ok(!r.ok, "rating 9 bad");

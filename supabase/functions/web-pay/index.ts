@@ -44,8 +44,8 @@ const CLIENT_ID = "69f8c5b5-7485-4e61-b121-783986cffa0a";   // public: Wix only 
 const BACK = "https://www.mygymlondon.co.uk/my-bookings.html?back=payment";
 const OURS = /^https:\/\/(www\.|join\.)?mygymlondon\.co\.uk\//;
 // deno-lint-ignore no-explicit-any
-async function asVisitor(path: string, body: unknown, token?: string): Promise<{ ok: boolean; status: number; data: any }> {
-  const r = await fetch("https://www.wixapis.com" + path, { method: "POST", signal: AbortSignal.timeout(25000), headers: { "Content-Type": "application/json", ...(token ? { Authorization: token } : {}) }, body: JSON.stringify(body) });
+async function asVisitor(path: string, body: unknown, token?: string, method = "POST"): Promise<{ ok: boolean; status: number; data: any }> {
+  const r = await fetch("https://www.wixapis.com" + path, { method, signal: AbortSignal.timeout(25000), headers: { "Content-Type": "application/json", ...(token ? { Authorization: token } : {}) }, body: JSON.stringify(body) });
   let data = null; try { data = await r.json(); } catch (_e) { /* empty */ }
   return { ok: r.ok, status: r.status, data };
 }
@@ -55,10 +55,12 @@ async function payPage(catalogReference: Record<string, unknown>, email: string)
   const token = String(t.data?.access_token ?? "");
   if (!token) return { error: "token_" + t.status };
   const items = [{ catalogReference, quantity: 1 }];
-  let c = await asVisitor("/ecom/v2/carts", { catalogItems: items, customerInfo: { email } }, token);
-  if (!c.ok && c.status === 400) c = await asVisitor("/ecom/v2/carts", { catalogItems: items }, token);
+  const c = await asVisitor("/ecom/v2/carts", { catalogItems: items }, token);
   if (!c.ok) return { error: "cart_" + c.status + " " + String(c.data?.details?.applicationError?.code ?? "") };
   const cartId = String(c.data?.cart?.id ?? "");
+  // fill in the customer's email so the membership lands on this account; if Wix refuses, they type it themselves
+  const pre = await asVisitor(`/ecom/v1/checkouts/${cartId}`, { checkout: { buyerInfo: { email } } }, token, "PATCH");
+  if (!pre.ok) console.error("web-pay email not filled", pre.status);
   const rs = await asVisitor("/redirect-session/v1/redirect-session", { ecomCheckout: { checkoutId: cartId }, callbacks: { postFlowUrl: BACK, thankYouPageUrl: BACK } }, token);
   const url = String(rs.data?.redirectSession?.fullUrl ?? "");
   if (!rs.ok || !OURS.test(url)) return { error: "redirect_" + rs.status };

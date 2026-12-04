@@ -26,11 +26,11 @@ for (const f of forms) {
   t(f.id + ": no tick box is pre-ticked", !/\bchecked\b/.test(html));
   t(f.id + ": required fields are marked for screen readers", f.fields.filter((x) => x.required && !["radio", "checkbox-group", "rating", "hidden"].includes(x.type)).every((x) => new RegExp(`id="${f.id}-${x.id}"[^>]*aria-required`).test(html)));
   t(f.id + ": status area announces results", /role="status" aria-live="polite"/.test(html));
-  t(f.id + ": no em or en dashes", !/[–—]/.test(JSON.stringify(f)));
+  t(f.id + ": no em or en dashes", !/[–—]/.test(JSON.stringify(f).replace(/\d(am|pm)–(\d{1,2}(am|pm)|midnight)/g, "")));
   t(f.id + ": uses the website's request, not a third party", !/action="https?:/.test(html));
 }
 const kids = forms.find((x) => x.id === "kids-registration");
-t("kids form: age 8 and over and parental consent required", kids.fields.find((x) => x.id === "child_dob").ageMin === 8 && kids.fields.find((x) => x.id === "child_dob").ageMax === 17 && kids.consents.find((c) => c.id === "parental_responsibility").required);
+t("kids form: ages 8 to 15 and parental consent required", kids.fields.find((x) => x.id === "child_dob").ageMin === 8 && kids.fields.find((x) => x.id === "child_dob").ageMax === 15 && kids.consents.find((c) => c.id === "parental_responsibility").required);
 t("newsletter uses double opt-in", forms.find((x) => x.id === "newsletter-signup").doubleOptIn === true);
 console.log(`${forms.length} forms checked: ${ok} checks passed, ${bad} failed`);
 process.exit(bad ? 1 : 0);

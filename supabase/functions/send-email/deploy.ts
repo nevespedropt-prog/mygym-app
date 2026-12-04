@@ -13,13 +13,21 @@ const T = [];
 const t = (id, o) => T.push({ id, marketing: false, to: "member", ...o });
 
 /* ================= ACCOUNT ================= */
-t("welcome", { group: "Account", when: "Right after a member creates their account", subject: "Welcome to MY GYM London, {{first_name}}", pre: "Here is how to book your first class.",
-  title: "Welcome to MY GYM London", cta: { label: "Open the app", url: "{{app_url}}" },
-  body: [{ p: "Hi {{first_name}}," }, { p: "Your account is ready. Here is how to get started:" }, { list: ["Open the app and tap Timetable to see this week's classes.", "Pick a class or gym hour and tap Book. You get a confirmation straight away.", "Complete your short health form once, so you are ready for your first session."] }, { muted: "Add the app to your phone's home screen for one-tap access: open it in your browser and choose Add to Home Screen." }] });
+t("welcome", { group: "Account", when: "Right after someone creates a website account — delivers Part 1 of the free guide", subject: "Welcome to MY GYM London, {{first_name}}", pre: "Part 1 of your free guide is ready to download.",
+  title: "Welcome to MY GYM London", cta: { label: "Download Part 1", url: "https://ldmksxyilykyfnqnuytv.supabase.co/storage/v1/object/public/guides/MyGym-Guide-Part-1.pdf" },
+  body: [{ p: "Hi {{first_name}}," }, { p: "Welcome to MY GYM London. Your Part 1 guide is ready. It covers how we coach, a getting started checklist, goal setting and a 6 week challenge timeline." }, { note: "Tip: save the PDF to your phone so you have your checklist with you at the gym." }, { p: "Not sure where to start? Email us at {{gym_email}} and we will help you pick the right class." }, { muted: "When you are ready to book a class or a gym hour, you can do that on our website or by getting in touch." }] });
 
 t("health-form-due", { group: "Account", when: "When a member has not completed or renewed their health form", subject: "Please complete your health form", pre: "It takes about two minutes.",
   title: "A quick health form before you train", cta: { label: "Complete the form", url: "{{app_url}}#profile" },
   body: [{ p: "Hi {{first_name}}," }, { p: "We need an up-to-date health form on file before you can book. It takes about two minutes and helps our coaches keep you safe." }, { note: "Your answers are kept private and only used by the MY GYM London team." }] });
+
+t("par-q", { group: "Account", when: "Right after someone makes their first purchase of any service (gym hour, class, membership or PT) — asks them to complete the health form before their first session", subject: "One quick form before your first session, {{first_name}}", pre: "It takes about two minutes.",
+  title: "One quick form before you train", cta: { label: "Complete the health form", url: "{{app_url}}#profile" },
+  body: [{ p: "Hi {{first_name}}," }, { p: "Thank you for booking with MY GYM London. Before your first session, we need a short health form on file. It takes about two minutes and helps our coaches look after you." }, { note: "Your answers are kept private and only seen by the MY GYM London team." }, { muted: "Already completed it? Great, you are all set. This goes to everyone on their first booking." }] });
+
+t("part3-nutrition", { group: "Membership & payments", when: "3 days after a member's first membership becomes active — delivers the nutrition guide (Part 3)", subject: "Your nutrition guide is ready, {{first_name}}", pre: "Part 3: meal plans, recipes and a weekly tracker.",
+  title: "Part 3: Your nutrition guide", cta: { label: "Download Part 3", url: "https://ldmksxyilykyfnqnuytv.supabase.co/storage/v1/object/public/guides/MyGym-Guide-Part-3.pdf" },
+  body: [{ p: "Hi {{first_name}}," }, { p: "You are three days into your membership. Here is Part 3 of your guide, which covers nutrition. You will find meal plans, simple recipes and a weekly tracker to help you eat in a way that supports your training." }, { note: "Tip: save the PDF to your phone so you have your tracker with you." }, { p: "If you have any questions about food, training or how to get the most from your membership, just reply to this email." }] });
 
 /* ================= BOOKINGS ================= */
 t("booking-confirmation", { group: "Bookings", when: "Right after a booking is made", subject: "You're booked: {{class_name}}, {{when}}", pre: "See you there. You can cancel up to {{cancel_minutes}} minutes before.",
@@ -54,6 +62,14 @@ t("missed-class", { group: "Bookings", when: "The morning after a member booked 
 t("subscription-started", { group: "Membership & payments", when: "When a new membership starts", subject: "Your {{plan_name}} membership has started", pre: "Everything you need to know in one place.",
   title: "Your membership has started", cta: { label: "Book your first class", url: "{{app_url}}#timetable" },
   body: [{ p: "Hi {{first_name}}," }, { p: "Welcome aboard. Your membership is active." }, { kv: [["Plan", "{{plan_name}}"], ["Price", "{{amount}} {{billing_period}}"], ["Started", "{{start_date}}"], ["Next payment", "{{next_payment_date}}"], ["Includes", "{{plan_includes}}", "plan_includes"]] }, { muted: "You can pause or cancel any time from the app, under Profile. {{cancellation_terms}}" }] });
+
+t("welcome-member", { group: "Membership & payments", when: "When a membership first becomes active — a warm welcome for new gym members", subject: "Welcome to the team, {{first_name}}", pre: "Your membership is live. Here is what to do next.",
+  title: "You are a member", cta: { label: "Book your first class", url: "{{app_url}}#timetable" },
+  body: [{ p: "Hi {{first_name}}," }, { p: "Your {{plan_name}} membership is now active. You are part of the MY GYM London team." }, { p: "Here is how to get started:" }, { list: ["Open the app and tap Timetable to see this week's classes.", "Pick a class or gym hour and tap Book. You will get a confirmation straight away.", "If you have not already, complete your short health form under Profile so you are ready for your first session."] }, { muted: "Any questions? Just reply to this email. We are always happy to help." }] });
+
+t("part2-workout", { group: "Membership & payments", when: "When a membership first becomes active — delivers the workout guide (Part 2) to new members", subject: "Your member workout guide, {{first_name}}", pre: "Part 2: workouts, step-by-step exercise guides and videos.",
+  title: "Part 2: Your workout guide", cta: { label: "Download Part 2", url: "https://ldmksxyilykyfnqnuytv.supabase.co/storage/v1/object/public/guides/MyGym-Guide-Part-2.pdf" },
+  body: [{ p: "Hi {{first_name}}," }, { p: "Here is Part 2 of your guide, made for members. It has full workouts, step-by-step exercise guides and links to coaching videos, designed to give you a clear plan from day one." }, { note: "Tip: save the PDF to your phone so you have your workouts with you at the gym." }, { p: "In a couple of days you will get Part 3, which covers nutrition." }] });
 
 t("payment-receipt", { group: "Membership & payments", when: "After every successful payment", subject: "Your receipt from MY GYM London, {{amount}}", pre: "Payment received, thank you.",
   title: "Payment received", cta: { label: "View my membership", url: "{{app_url}}#profile" },
@@ -153,6 +169,10 @@ t("lead-followup-2", { group: "Website forms", marketing: true, to: "lead", when
   title: "Still thinking about it?", cta: { label: "Book a free trial", url: "{{site_url}}book-a-free-class" },
   body: [{ p: "Hi {{first_name}}," }, { p: "Just one last note. If now is not the right time, that is fine. Your free trial offer stays open whenever you are ready." }] });
 
+t("free-class-confirm", { group: "Website forms", to: "lead", when: "Right after someone requests a free class from the new website", subject: "Your free class request, {{first_name}}", pre: "We will confirm your place within one working day.",
+  title: "Free class request received", cta: { label: "See our classes", url: "{{site_url}}our-classes" },
+  body: [{ p: "Hi {{first_name}}," }, { p: "Thanks for requesting a free class at MY GYM London. We will confirm your place within one working day." }, { kv: [["Class", "{{class_name}}", "class_name"], ["Date", "{{class_date}}", "class_date"], ["Time", "{{class_time}}", "class_time"]] }, { h: "PAR-Q: Physical Activity Readiness Questionnaire" }, { p: "Before your first session, please read through these seven questions and reply to this email if you answer Yes to any of them." }, { list: ["Has your doctor ever said that you have a heart condition and that you should only do physical activity recommended by a doctor?", "Do you feel pain in your chest when you do physical activity?", "In the past month, have you had chest pain when you were not doing physical activity?", "Do you lose your balance because of dizziness, or do you ever lose consciousness?", "Do you have a bone or joint problem that could be made worse by a change in your physical activity?", "Is your doctor currently prescribing medication for your blood pressure or heart condition?", "Do you know of any other reason why you should not do physical activity?"] }, { note: "If you answered Yes to any question above, please reply to this email before your session so we can make sure you are safe to train. If you are unsure, speak to your GP first." }, { muted: "If you answered No to all seven questions, you are ready to go. We look forward to seeing you at MY GYM London." }] });
+
 t("guide-delivery", { group: "Website forms", to: "lead", when: "Right after someone asks for the free MyGym guide on the website (service email, sent whether or not they opt in to news)", subject: "Your free MyGym guide, {{first_name}}", pre: "Part 1 is ready to download.",
   title: "Your free MyGym guide", cta: { label: "Download Part 1", url: "{{site_url}}downloads/MyGym-Guide-Part-1.pdf" },
   body: [{ p: "Hi {{first_name}}," }, { p: "Thanks for asking for our guide. Part 1 of the MyGym London Ultimate Fitness Startup guide is ready for you. It covers how we coach, a getting started checklist, goal setting and a 6 week challenge timeline." }, { note: "Tip: save the PDF to your phone, so you have your checklist with you at the gym." }, { p: "Not sure where to begin? Try a free class and see if MyGym feels like your gym. Email us at {{gym_email}} and we will help you pick one." }, { muted: "You asked for this guide on our website, so we sent it. We only send news and offers if you ticked the box." }] });
@@ -228,6 +248,10 @@ t("admin-new-booking", { group: "To the gym", to: "admin", when: "Each time a bo
   title: "New booking", cta: { label: "Open bookings", url: "{{admin_url}}" },
   body: [{ kv: [["Member", "{{person_name}}"], ["Class", "{{class_name}}"], ["When", "{{when}}"], ["Spaces left", "{{spaces_left}}"], ["Booked from", "{{source_page}}", "source_page"]] }] });
 
+t("admin-free-class", { group: "To the gym", to: "admin", when: "When someone requests a free class from the new website", subject: "Free class request: {{person_name}}", pre: "New free class enquiry from the website.",
+  title: "New free class request",
+  body: [{ kv: [["From", "{{person_name}}"], ["Email", "{{person_email}}"], ["Phone", "{{person_phone}}", "person_phone"], ["Class requested", "{{class_name}}", "class_name"], ["Date", "{{class_date}}", "class_date"], ["Time", "{{class_time}}", "class_time"], ["Source", "{{source_page}}", "source_page"]] }, { note: "They have been sent a confirmation email including the PAR-Q health questionnaire. Await their reply before confirming the session if any health flag is raised." }, { muted: "Reply to this email to contact them directly." }] });
+
 t("admin-overbooked", { group: "To the gym", to: "admin", when: "If a session ever ends up with more people than spaces (for example from a sync clash)", subject: "Overbooked: {{class_name}}, {{when}}", pre: "{{booked}} booked, {{capacity}} spaces.",
   title: "A session is overbooked", cta: { label: "Fix it now", url: "{{admin_url}}" },
   body: [{ kv: [["Class", "{{class_name}}"], ["When", "{{when}}"], ["Booked", "{{booked}}"], ["Spaces", "{{capacity}}"]] }, { muted: "Move or cancel one booking, or add spaces. The people affected have not been told yet." }] });
@@ -295,7 +319,7 @@ const GLOBALS = {
   gym_address: "MY GYM London, Main Avenue, Bush Hill Park, Enfield EN1 1DS",
   gym_email: "info@mygymlondon.co.uk",
   app_url: "https://app.mygymlondon.co.uk/",
-  admin_url: "https://app.mygymlondon.co.uk/",
+  admin_url: "https://admin.mygymlondon.co.uk/",
   site_url: "https://www.mygymlondon.co.uk/",
   assets_url: "https://app.mygymlondon.co.uk/",
   instagram_url: "https://www.instagram.com/mygym_london",
@@ -500,6 +524,27 @@ f("trial-class", { adminLabel: "free trial booking", title: "Book a free trial c
   success: "Thanks! We will confirm your free trial by email shortly.", notify: "admin-new-enquiry", autoreply: "enquiry-autoreply", afterConfirm: "trial-confirmation", pipeline: "trial", source: "trial",
   consents: [marketing, { id: "health_ready", required: true, text: "I am fit to exercise, or I will tell the coach before the class about anything that might affect me." }] });
 
+f("trial-gym", {
+  adminLabel: "free gym trial",
+  title: "Book a free gym session",
+  intro: "Come and try our gym for free. Leave your details and we will confirm your slot within one working day.",
+  where: "www: Book page",
+  fields: [
+    name(),
+    email(),
+    phone(true),
+    { id: "preferred_date", type: "date", label: "When would you like to come?", required: true, minDays: 1, maxDays: 30 },
+    { id: "preferred_time", type: "radio", label: "Preferred time", required: true, options: ["Morning (5am–12pm)", "Afternoon (12pm–5pm)", "Evening (5pm–midnight)"] },
+    ...utm
+  ],
+  success: "Thanks! We will confirm your free gym session by email within one working day.",
+  notify: "admin-new-enquiry",
+  autoreply: "enquiry-autoreply",
+  pipeline: "trial",
+  source: "trial-gym",
+  consents: [marketing, { id: "health_ready", required: true, text: "I am fit to exercise, or I will tell the coach before the session about anything that might affect me." }]
+});
+
 f("landing-offer", { adminLabel: "offer sign-up", title: "Claim this offer", intro: "Leave your details and we will get you started.", where: "www: landing pages such as /january (one form, the offer name is a hidden field)",
   fields: [name(), email(), phone(true), { id: "offer_name", type: "hidden" }, ...utm],
   success: "Thanks, you are on the list. We will be in touch within one working day.", notify: "admin-new-enquiry", autoreply: "offer-autoreply", pipeline: "new", source: "offer" });
@@ -508,9 +553,9 @@ f("corporate-enquiry", { adminLabel: "corporate enquiry", title: "Group sessions
   fields: [name("full_name", "Your name"), { id: "company", type: "text", label: "Company", required: true, max: 100 }, email("Work email"), phone(), { id: "team_size", type: "select", label: "Roughly how many people?", required: true, options: ["Under 10", "10 to 20", "20 to 50", "More than 50"] }, { id: "days", type: "checkbox-group", label: "Preferred days", required: false, options: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] }, message("Anything else we should know?", false), ...utm],
   success: "Thanks! We will come back to you within two working days.", notify: "admin-new-enquiry", autoreply: "corporate-autoreply", pipeline: "new", source: "corporate" });
 
-f("kids-registration", { adminLabel: "Kids Gym registration", title: "Kids Gym registration", intro: "For children aged 8 and over, with a parent or guardian's consent. We confirm each place within two working days.", where: "www: Kids Gym page; app: before a first Kids Gym booking",
+f("kids-registration", { adminLabel: "Kids Gym registration", title: "Kids Gym registration", intro: "For children aged 8 to 15, with a parent or guardian's consent. We confirm each place within two working days.", where: "www: Kids Gym page; app: before a first Kids Gym booking",
   fields: [{ id: "parent_name", type: "text", label: "Parent or guardian name", required: true, autocomplete: "name", max: 80 }, email("Parent or guardian email"), phone(true, "Parent or guardian phone"),
-    { id: "child_first_name", type: "text", label: "Child's first name", required: true, max: 40 }, { id: "child_last_name", type: "text", label: "Child's last name", required: true, max: 40 }, { id: "child_dob", type: "date", label: "Child's date of birth", required: true, ageMin: 8, ageMax: 17, help: "Kids Gym is for children aged 8 and over." },
+    { id: "child_first_name", type: "text", label: "Child's first name", required: true, max: 40 }, { id: "child_last_name", type: "text", label: "Child's last name", required: true, max: 40 }, { id: "child_dob", type: "date", label: "Child's date of birth", required: true, ageMin: 8, ageMax: 15, help: "Kids Gym is for children aged 8 to 15." },
     { id: "emergency_name", type: "text", label: "Emergency contact name", required: true, max: 80 }, { id: "emergency_phone", type: "tel", label: "Emergency contact phone", required: true, max: 25 },
     { id: "medical", type: "textarea", label: "Medical conditions, allergies or additional needs (optional)", help: "Only what a coach needs to know to keep your child safe.", required: false, max: 600, rows: 3 }, ...utm],
   consents: [{ id: "parental_responsibility", required: true, text: "I have parental responsibility for this child and I consent to them taking part in Kids Gym sessions." }, { id: "medical_use", required: false, text: "I agree MY GYM London may use the medical information above only to keep my child safe in sessions. (Needed if you have filled in the medical box.)" }, { id: "photos", required: false, text: "I am happy for photos that include my child to be used on MY GYM London's website and social media." }, marketing],
@@ -543,6 +588,13 @@ f("guide-signup", { adminLabel: "free guide sign-up", title: "Get the free MyGym
   fields: [name("full_name", "First name"), email(), ...utm],
   success: "Thanks! Your free guide is on its way. Please check your inbox, and your spam folder if it is not there in a few minutes.", notify: "admin-new-enquiry", autoreply: "guide-delivery", doubleOptIn: true, pipeline: "new", source: "guide",
   privacy: `We use your details to send you the guide. We only send news and offers if you tick the box. See our <a href="${PRIVACY}">Privacy Notice</a>.` });
+
+f("free-class", { adminLabel: "free class request", title: "Try a free class", intro: "Pick a class from the timetable, fill in your details, and we will confirm your free session within one working day.", where: "www: Home page: new website (GitHub Pages)",
+  honeypot: "website",
+  fields: [name(), email(), phone(true), { id: "class_name", type: "text", label: "Class you want to try", required: true, max: 100 }, { id: "class_date", type: "text", label: "Date", required: false, max: 50 }, { id: "class_time", type: "text", label: "Time", required: false, max: 20 }, { id: "class_duration", type: "text", label: "Duration", required: false, max: 20 }, { id: "health_ready", type: "hidden" }, ...utm],
+  success: "Thanks! Check your inbox. Your confirmation and a short health questionnaire (PAR-Q) are on their way.",
+  notify: "admin-free-class", autoreply: "free-class-confirm", pipeline: "new", source: "free-class",
+  consents: [marketing, { id: "health_ready", required: true, text: "I am fit to exercise, or I will tell the coach before the class about anything that might affect me." }] });
 
 
 
@@ -678,16 +730,90 @@ interface Deps {
   claim(key: string, template: string, to: string): Promise<boolean>;     // true = first time, go ahead
   finish(key: string, status: "sent" | "failed", detail: string): Promise<void>;
   unsubscribeUrl(email: string): Promise<string>;
+  getOverride?(template: string): Promise<Override | null>;   // wording the owner changed in the back office (optional)
   deliver(mail: { to: string; subject: string; html: string; text: string; replyTo?: string; marketing: boolean; unsubscribeUrl?: string }): Promise<string>;
 }
+interface Override { subject?: string; pre?: string; title?: string; cta_label?: string; paragraphs?: string[]; blocks?: unknown[]; }
 interface Req { template?: string; to?: string; user_id?: string; vars?: Record<string, unknown>; dedupe_key?: string; reply_to?: string; test?: boolean; }
 interface Out { status: number; body: Record<string, unknown>; }
+
+// A "notice" is a one-off service message (closure, timetable change, news about your account). It uses the newsletter layout, but needs no marketing
+// consent and has no unsubscribe link. It is for service information only: anything promotional must go out as a marketing campaign.
+// deno-lint-ignore no-explicit-any
+const ALL = templates as any[];
+// deno-lint-ignore no-explicit-any
+const NEWS = ALL.find((t: any) => t.id === "newsletter");
+// deno-lint-ignore no-explicit-any
+if (NEWS && !ALL.some((t: any) => t.id === "notice")) ALL.push({ ...NEWS, id: "notice", marketing: false, to: "member", when: "A one-off service notice sent from the back office" });
+
+// Owner wording changes. The built-in wording is remembered the first time an email is seen, and every send starts from it, so removing a change restores the default.
+// A change that uses a {{placeholder}} the email cannot fill is ignored completely, so an edit can never break an email.
+// The owner can rewrite the whole body of an automatic email: paragraphs, small headings, highlighted boxes, bullet lists, details tables and small print, in any order.
+// Every block is checked here again (shape, length, {{placeholders}}); if anything is wrong the whole change is ignored and the built-in email is sent.
+const PH = /\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g;
+// deno-lint-ignore no-explicit-any
+function cleanBlocks(blocks: unknown, allowed: Set<string>): any[] | null {
+  if (!Array.isArray(blocks) || !blocks.length || blocks.length > 40) return null;
+  // deno-lint-ignore no-explicit-any
+  const out: any[] = []; const seen: string[] = [];
+  const str = (x: unknown, max: number) => typeof x === "string" && x.trim().length > 0 && x.length <= max;
+  for (const raw of blocks) {
+    if (!raw || typeof raw !== "object") return null;
+    // deno-lint-ignore no-explicit-any
+    const b = raw as Record<string, any>; const keys = ["p", "h", "note", "muted", "list", "kv"].filter((k) => k in b);
+    if (keys.length !== 1) return null;
+    const k = keys[0]; const nb: Record<string, unknown> = {};
+    if (k === "list") {
+      if (!Array.isArray(b.list) || !b.list.length || b.list.length > 12 || !b.list.every((x: unknown) => str(x, 600))) return null;
+      nb.list = b.list.map((x: string) => x.trim()); seen.push(...(nb.list as string[]));
+    } else if (k === "kv") {
+      if (!Array.isArray(b.kv) || !b.kv.length || b.kv.length > 14) return null;
+      const rows: string[][] = [];
+      for (const r of b.kv) {
+        if (!Array.isArray(r) || r.length < 2 || r.length > 3 || !str(r[0], 120) || !str(r[1], 400)) return null;
+        if (r.length === 3 && !(typeof r[2] === "string" && /^[a-z0-9_]{1,60}$/.test(r[2]))) return null;
+        rows.push(r.length === 3 ? [r[0].trim(), r[1].trim(), r[2]] : [r[0].trim(), r[1].trim()]); seen.push(r[0], r[1]);
+      }
+      nb.kv = rows;
+    } else { if (!str(b[k], 1500)) return null; nb[k] = b[k].trim(); seen.push(nb[k] as string); }
+    if (b.if !== undefined) { if (typeof b.if !== "string" || !/^[a-z0-9_]{1,60}$/.test(b.if)) return null; nb.if = b.if; }
+    out.push(nb);
+  }
+  for (const t of seen) for (const m of t.matchAll(PH)) if (!allowed.has(m[1])) return null;
+  return out;
+}
+
+const ORIGINAL = new Map<string, string>();
+// deno-lint-ignore no-explicit-any
+function applyOverride(def: any, ov: Override | null) {
+  if (!ORIGINAL.has(def.id)) ORIGINAL.set(def.id, JSON.stringify(def));
+  const base = JSON.parse(ORIGINAL.get(def.id)!);
+  for (const k of Object.keys(def)) delete def[k];
+  Object.assign(def, base);
+  if (!ov) return;
+  const allowed = new Set<string>([...(requiredVars(def) as string[]), ...Object.keys(GLOBALS as Record<string, unknown>)]);
+  const paras = Array.isArray(ov.paragraphs) ? ov.paragraphs.filter((x) => typeof x === "string" && x.trim()) : [];
+  const texts = [ov.subject, ov.pre, ov.title, ov.cta_label, ...paras].filter((x): x is string => typeof x === "string");
+  for (const t of texts) for (const m of t.matchAll(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g)) if (!allowed.has(m[1])) return;
+  let newBody: unknown[] | null = null;
+  if (ov.blocks !== undefined && ov.blocks !== null) { newBody = cleanBlocks(ov.blocks, allowed); if (!newBody) return; }
+  if (typeof ov.subject === "string" && ov.subject.trim()) def.subject = ov.subject.trim();
+  if (typeof ov.pre === "string" && ov.pre.trim()) def.pre = ov.pre.trim();
+  if (typeof ov.title === "string" && ov.title.trim()) def.title = ov.title.trim();
+  if (typeof ov.cta_label === "string" && ov.cta_label.trim() && def.cta) def.cta = { ...def.cta, label: ov.cta_label.trim() };
+  if (newBody) def.body = newBody;
+  else if (paras.length && Array.isArray(def.body)) {
+    let i = 0;
+    for (const item of def.body) if (item && "p" in item && i < paras.length) item.p = paras[i++];
+    while (i < paras.length) { let last = -1; def.body.forEach((it: Record<string, unknown>, ix: number) => { if (it && "p" in it) last = ix; }); def.body.splice(last + 1, 0, { p: paras[i++] }); }
+  }
+}
 
 const ADMIN = "info@mygymlondon.co.uk";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 async function sendEmail(r: Req, d: Deps): Promise<Out> {
-  const def = (templates as any[]).find((t) => t.id === r.template);
+  const def = ALL.find((t) => t.id === r.template);
   if (!def) return { status: 400, body: { ok: false, error: "unknown_template" } };
 
   let to = String(r.to ?? "").trim().toLowerCase();
@@ -708,6 +834,7 @@ async function sendEmail(r: Req, d: Deps): Promise<Out> {
 
   let mail;
   try {
+    if (d.getOverride) applyOverride(def, await d.getOverride(def.id).catch(() => null)); else applyOverride(def, null);
     const missing = (requiredVars(def) as string[]).filter((k) => !(k in vars));
     if (missing.length) throw new Error("missing: " + missing.join(", "));
     mail = render(def.id, vars);
@@ -764,6 +891,12 @@ Deno.serve(async (req) => {
     templateEnabled: async (t) => {
       const { data } = await admin.from("email_overrides").select("enabled").eq("template_id", t).maybeSingle();
       return data?.enabled !== false;
+    },
+    getOverride: async (t) => {
+      const { data } = await admin.from("email_overrides").select("subject, body").eq("template_id", t).maybeSingle();
+      if (!data) return null;
+      const b = (data.body ?? {}) as Record<string, unknown>;
+      return { subject: (data.subject as string) || undefined, pre: b.pre as string | undefined, title: b.title as string | undefined, cta_label: b.cta_label as string | undefined, paragraphs: Array.isArray(b.paragraphs) ? (b.paragraphs as string[]) : undefined, blocks: Array.isArray(b.blocks) ? (b.blocks as unknown[]) : undefined };
     },
     claim: async (key, template, to) => {
       const { error } = await admin.from("email_events").insert({ dedupe_key: key, template, recipient: to, status: "sending" });

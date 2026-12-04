@@ -66,9 +66,9 @@ f("corporate-enquiry", { adminLabel: "corporate enquiry", title: "Group sessions
   fields: [name("full_name", "Your name"), { id: "company", type: "text", label: "Company", required: true, max: 100 }, email("Work email"), phone(), { id: "team_size", type: "select", label: "Roughly how many people?", required: true, options: ["Under 10", "10 to 20", "20 to 50", "More than 50"] }, { id: "days", type: "checkbox-group", label: "Preferred days", required: false, options: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] }, message("Anything else we should know?", false), ...utm],
   success: "Thanks! We will come back to you within two working days.", notify: "admin-new-enquiry", autoreply: "corporate-autoreply", pipeline: "new", source: "corporate" });
 
-f("kids-registration", { adminLabel: "Kids Gym registration", title: "Kids Gym registration", intro: "For children aged 8 and over, with a parent or guardian's consent. We confirm each place within two working days.", where: "www: Kids Gym page; app: before a first Kids Gym booking",
+f("kids-registration", { adminLabel: "Kids Gym registration", title: "Kids Gym registration", intro: "For children aged 8 to 15, with a parent or guardian's consent. We confirm each place within two working days.", where: "www: Kids Gym page; app: before a first Kids Gym booking",
   fields: [{ id: "parent_name", type: "text", label: "Parent or guardian name", required: true, autocomplete: "name", max: 80 }, email("Parent or guardian email"), phone(true, "Parent or guardian phone"),
-    { id: "child_first_name", type: "text", label: "Child's first name", required: true, max: 40 }, { id: "child_last_name", type: "text", label: "Child's last name", required: true, max: 40 }, { id: "child_dob", type: "date", label: "Child's date of birth", required: true, ageMin: 8, ageMax: 17, help: "Kids Gym is for children aged 8 and over." },
+    { id: "child_first_name", type: "text", label: "Child's first name", required: true, max: 40 }, { id: "child_last_name", type: "text", label: "Child's last name", required: true, max: 40 }, { id: "child_dob", type: "date", label: "Child's date of birth", required: true, ageMin: 8, ageMax: 15, help: "Kids Gym is for children aged 8 to 15." },
     { id: "emergency_name", type: "text", label: "Emergency contact name", required: true, max: 80 }, { id: "emergency_phone", type: "tel", label: "Emergency contact phone", required: true, max: 25 },
     { id: "medical", type: "textarea", label: "Medical conditions, allergies or additional needs (optional)", help: "Only what a coach needs to know to keep your child safe.", required: false, max: 600, rows: 3 }, ...utm],
   consents: [{ id: "parental_responsibility", required: true, text: "I have parental responsibility for this child and I consent to them taking part in Kids Gym sessions." }, { id: "medical_use", required: false, text: "I agree MY GYM London may use the medical information above only to keep my child safe in sessions. (Needed if you have filled in the medical box.)" }, { id: "photos", required: false, text: "I am happy for photos that include my child to be used on MY GYM London's website and social media." }, marketing],
@@ -101,5 +101,12 @@ f("guide-signup", { adminLabel: "free guide sign-up", title: "Get the free MyGym
   fields: [name("full_name", "First name"), email(), ...utm],
   success: "Thanks! Your free guide is on its way. Please check your inbox, and your spam folder if it is not there in a few minutes.", notify: "admin-new-enquiry", autoreply: "guide-delivery", doubleOptIn: true, pipeline: "new", source: "guide",
   privacy: `We use your details to send you the guide. We only send news and offers if you tick the box. See our <a href="${PRIVACY}">Privacy Notice</a>.` });
+
+f("free-class", { adminLabel: "free class request", title: "Try a free class", intro: "Pick a class from the timetable, fill in your details, and we will confirm your free session within one working day.", where: "www: Home page: new website (GitHub Pages)",
+  honeypot: "website",
+  fields: [name(), email(), phone(true), { id: "class_name", type: "text", label: "Class you want to try", required: true, max: 100 }, { id: "class_date", type: "text", label: "Date", required: false, max: 50 }, { id: "class_time", type: "text", label: "Time", required: false, max: 20 }, { id: "class_duration", type: "text", label: "Duration", required: false, max: 20 }, { id: "health_ready", type: "hidden" }, ...utm],
+  success: "Thanks! Check your inbox. Your confirmation and a short health questionnaire (PAR-Q) are on their way.",
+  notify: "admin-free-class", autoreply: "free-class-confirm", pipeline: "new", source: "free-class",
+  consents: [marketing, { id: "health_ready", required: true, text: "I am fit to exercise, or I will tell the coach before the class about anything that might affect me." }] });
 
 export default F;

@@ -8,6 +8,7 @@
 //   * an account is created UNCONFIRMED with a random password nobody knows, marked app_metadata.web_account (booking rules and the app use it)
 //   * a link is emailed to the address; on confirm.html the person chooses their password, which also confirms the email.
 //     Nobody can use an address they cannot read, so nobody can take over another person's membership.
+//   * confirming gives 2 free credits (database trigger), and {"action":"welcome"} then emails the person about them, once
 //   * the answer is the same whether or not the email already has an account (an existing account is never changed; it just gets the link)
 // Also needs the secret RESEND_API_KEY (already set for send-email).
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically.
@@ -18,7 +19,6 @@ const ALLOWED_ORIGINS = [
   "https://www.mygymlondon.co.uk",
   "https://mygymlondon.co.uk",
   "https://nevespedropt-prog.github.io",
-  "http://localhost:8137",
 ];
 
 function cors(req: Request) {
@@ -60,7 +60,7 @@ function sendLink(to: string, first: string, link: string): Promise<boolean> {
   const hi = "Hi " + (first || "there") + ",";
   return sendMail(to, "Confirm your email for MY GYM London", "Confirm your email",
     `<p>${esc(hi)}</p><p>Press the button to confirm your email and choose your password. A new account then gets <b>2 free credits</b>. The link works once and expires soon.</p>
-<p style="margin:26px 0">${button(link, "Choose my password")}</p>
+<p style="margin:26px 0">${button(esc(link), "Choose my password")}</p>
 <p style="font-size:13px;color:#555">Did not ask for this? Ignore this email. Nothing happens unless the button is used.</p>`,
     `${hi}\n\nConfirm your email and choose your password for your MY GYM London account. A new account then gets 2 free credits:\n${link}\n\nDid not ask for this? Ignore this email.\n\nMY GYM London, info@mygymlondon.co.uk`);
 }
@@ -118,7 +118,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
   if (req.method !== "POST") return json(req, 405, { error: "Method not allowed" });
 
-  let body: { action?: string; email?: string; password?: string; name?: string; source?: string; phone?: string; news?: boolean };
+  let body: { action?: string; email?: string; password?: string; name?: string; source?: string; phone?: string; news?: boolean; next?: string; plan?: string };
   try { body = await req.json(); } catch { return json(req, 400, { error: "Bad request" }); }
 
   // "welcome": called by the website right after the person confirms. Signed-in website accounts only, sent once (email_events remembers).
@@ -188,7 +188,11 @@ Deno.serve(async (req) => {
     if (!hash) return json(req, 500, { error: "We could not send the email. Please try again in a few minutes." });
     const base = SITE_BASE[req.headers.get("origin") ?? ""] ?? WEBSITE;
     // the token goes after # so it never reaches a web server's logs
-    const sent = await sendLink(email, made.data?.user ? first : "", base + "confirm.html#t=" + encodeURIComponent(hash));
+    // so confirm.html can send them back to what they were doing, even if the email opens on another device. Only these pages.
+    const next = ["join.html", "classes.html", "book.html"].includes(String(body.next)) ? String(body.next) : "";
+    const plan = next === "join.html" ? String(body.plan ?? "").slice(0, 60) : "";
+    const after = (next ? "&next=" + next : "") + (plan ? "&plan=" + encodeURIComponent(plan) : "");
+    const sent = await sendLink(email, made.data?.user ? first : "", base + "confirm.html#t=" + encodeURIComponent(hash) + after);
     if (!sent) return json(req, 502, { error: "We could not send the email. Please try again in a few minutes." });
     return json(req, 200, { ok: true, confirm: true });
   }

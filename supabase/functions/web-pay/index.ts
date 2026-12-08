@@ -105,6 +105,9 @@ Deno.serve(async (req) => {
     }
 
     if (b.action === "class") {
+      // nobody pays for a class on the website without the health check
+      const { data: healthy } = await db.rpc("_health_ok", { p_user: user.id });
+      if (healthy === false) return json(req, 400, { error: "Please complete your health check before booking.", code: "health" });
       const classId = Number(b.class_id), date = String(b.date ?? ""), today = london(new Date());
       if (!Number.isInteger(classId) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json(req, 400, { error: "Bad request" });
       const { data: cls } = await db.from("classes").select("name, kind, day_name, start_time").eq("id", classId).eq("active", true).maybeSingle();

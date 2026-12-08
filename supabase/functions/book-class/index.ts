@@ -148,6 +148,12 @@ async function handle(req: Request): Promise<Response> {
   const { count: upcoming } = await db.from("class_bookings").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("date", today);
   if ((upcoming ?? 0) >= MAX_UPCOMING) return json(req, 400, { error: "You have reached the limit of upcoming bookings. Cancel one to book another.", code: "P0001" });
 
+  // website accounts do the health check before any booking (the database enforces it too; checked here so Wix is never touched)
+  if (user.app_metadata?.web_account === true) {
+    const { data: healthy } = await db.rpc("_health_ok", { p_user: user.id });
+    if (healthy === false) return json(req, 400, { error: "Please complete your health check before booking.", code: "health" });
+  }
+
   if (!viaWix) {
     const { error } = await uc.from("class_bookings").insert({ class_id: classId, date, user_id: user.id });
     if (error) return json(req, 400, { error: memberSafeError(error.code, error.message), code: error.code });

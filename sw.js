@@ -1,5 +1,5 @@
 /* MY GYM London PWA — offline-first service worker */
-const CACHE = 'mygym-v50';
+const CACHE = 'mygym-v51';
 const ASSETS = [
   './',
   './manifest.json',

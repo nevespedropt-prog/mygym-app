@@ -70,10 +70,10 @@ function sendWelcome(to: string, first: string, base: string): Promise<boolean> 
   return sendMail(to, "You have 2 free credits at MY GYM London", "You have 2 free credits",
     `<p>${esc(hi)}</p><p>Welcome to MY GYM London. Your account has <b>2 free credits</b>. One credit books one class or one gym hour, in any mix:</p>
 <ul><li>one class and one gym hour,</li><li>two gym hours, or</li><li>two classes.</li></ul>
-<p>Log in on our website, pick a time and book. If you cancel at least 10 minutes before it starts, the credit comes back. Kids Gym is not included.</p>
+<p>Log in on our website, pick a time and book. Before your first booking we ask a few short health questions. If you cancel at least 10 minutes before it starts, the credit comes back. Kids Gym is not included.</p>
 <p style="margin:26px 0">${button(base + "classes.html", "Book a class")}${button(base + "book.html", "Book a gym hour")}</p>
 <p>When you become a member, you book according to your membership. <a href="${base}services.html" style="color:#e03939">See our memberships</a>.</p>`,
-    `${hi}\n\nWelcome to MY GYM London. Your account has 2 free credits. One credit books one class or one gym hour, in any mix: one class and one gym hour, two gym hours, or two classes.\nIf you cancel at least 10 minutes before it starts, the credit comes back. Kids Gym is not included.\n\nBook a class: ${base}classes.html\nBook a gym hour: ${base}book.html\n\nWhen you become a member, you book according to your membership: ${base}services.html\n\nMY GYM London, info@mygymlondon.co.uk`);
+    `${hi}\n\nWelcome to MY GYM London. Your account has 2 free credits. One credit books one class or one gym hour, in any mix: one class and one gym hour, two gym hours, or two classes.\nBefore your first booking we ask a few short health questions.\nIf you cancel at least 10 minutes before it starts, the credit comes back. Kids Gym is not included.\n\nBook a class: ${base}classes.html\nBook a gym hour: ${base}book.html\n\nWhen you become a member, you book according to your membership: ${base}services.html\n\nMY GYM London, info@mygymlondon.co.uk`);
 }
 
 const json = (req: Request, status: number, body: Record<string, unknown>) =>
